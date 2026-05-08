@@ -1,0 +1,16 @@
+# Dataset and temporary data
+data/
+outputs/checkpoints/*.pt
+outputs/figures/
+outputs/reports/
+
+# Python artifacts
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/
+*.sh
+data/
+outputs/
+__pycache__/
+.DS_Store
