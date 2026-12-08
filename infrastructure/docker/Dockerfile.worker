@@ -1,0 +1,28 @@
+# Containerized CPU Worker Profile (Linux containers on macOS do not expose Apple MPS)
+FROM python:3.10-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+RUN adduser --disabled-password --gecos "" appuser
+WORKDIR /app
+
+COPY requirements.txt ./requirements.txt
+RUN pip install --no-cache-dir \
+    torch torchvision efficientnet_pytorch numpy scipy Pillow \
+    opencv-python-headless albumentations scikit-image captum lime \
+    "sqlalchemy>=2.0,<2.1" "psycopg[binary]>=3.2,<4.0" "celery>=5.4,<6.0" \
+    "redis>=6.1,<7.0" "pydantic>=2.10,<3.0" "openai>=1.55,<3.0"
+
+COPY configs ./configs
+COPY data_pipeline ./data_pipeline
+COPY models ./models
+COPY xai_engine ./xai_engine
+COPY eci_metrics ./eci_metrics
+COPY platform_shared ./platform_shared
+COPY apps/worker ./apps/worker
+
+RUN mkdir -p /app/storage /app/outputs/checkpoints && chown -R appuser:appuser /app
+USER appuser
+
+CMD ["celery", "-A", "apps.worker.celery_app:celery_app", "worker", "--pool=solo", "--concurrency=1", "-Q", "eci_inference", "--loglevel=info"]

@@ -1,21 +1,8 @@
 # ECI TrustOps — Storage Ledger
 
-Initial check timestamp: 2026-12-09T00:50:35+05:30
-
-## Baseline Storage Measurement
-- Volume: `/System/Volumes/Data`
-- Total: `228 GiB` | Used: `190 GiB` (`94%`) | Available: `12 GiB`
-- Safety floor: `>= 8 GiB` free at all times
-- Development target budget: `<= 2.0 GiB` additional usage
-
-## Existing Large Research Artifacts (Read-Only / Do Not Duplicate)
-- `outputs/checkpoints/baseline_efficientnet_b4.pt`: `67.65 MiB`
-- `outputs/checkpoints/best_head.pt`: `67.65 MiB`
-- `outputs/checkpoints/best_model.pt`: `67.65 MiB`
-- `outputs/checkpoints/mitigated_efficientnet_b4.pt`: `67.66 MiB`
-- `data/raw/chest_xray`: Existing public Kermany CXR cohort (preserved untouched)
-
-## Phase Additions Ledger
-| Phase | Component | Estimated Disk Delta | Measured Free Space After | Notes |
-|---|---|---|---|---|
-| Phase 0 | Audit & baseline verification | ~0 MiB | 12 GiB | Reuses existing `eci_v2` conda env and existing checkpoints |
+| Phase | Action | Free Space Measured | Delta vs Baseline (`12 GiB`) |
+|---|---|---|---|
+| Phase 0 | Repository audit & baseline smoke test | `12 GiB` | `0` |
+| Phase 2 | Added FastAPI/SQLAlchemy/Alembic/Celery/Redis/Argon2/Pytest/Locust into `eci_v2` | `12 GiB` (`11.9+ GiB`) | `~0.1 GiB` |
+| Phase 9 | Installed Next.js 15 / React 19 / Tailwind / Playwright deps & compiled `.next` | `11.48 GiB` | `~0.52 GiB` |
+| Phase 15–19 | Ran Playwright E2E, Locust artifacts, and `reset_demo_scans` cleanup | `11.37+ GiB` | `~0.63 GiB` total (well under `2.0 GiB` budget and above `8.0 GiB` safety floor) |

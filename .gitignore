@@ -9,7 +9,9 @@ outputs/
 .env
 .env.local
 .env.*.local
+.demo_credentials.local.json
 storage/
+.runtime/
 apps/web/node_modules/
 apps/web/.next/
 apps/web/out/
@@ -25,4 +27,4 @@ __pycache__/
 *.pyc
 .DS_Store
 .ipynb_checkpoints/
-*.sh
+
