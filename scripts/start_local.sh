@@ -22,7 +22,7 @@ if ! /opt/homebrew/opt/libpq/bin/pg_isready -h localhost -p 5432 >/dev/null 2>&1
 fi
 
 if ! /opt/homebrew/bin/redis-cli -h 127.0.0.1 -p 6379 ping >/dev/null 2>&1; then
-  /opt/homebrew/bin/redis-server --daemonize yes --bind 127.0.0.1 --port 6379
+  /opt/homebrew/bin/redis-server --daemonize yes --bind 127.0.0.1 --port 6379 --dir /opt/homebrew/var/db/redis
 fi
 
 start_service() {

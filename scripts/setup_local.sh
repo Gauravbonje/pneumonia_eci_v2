@@ -10,7 +10,7 @@ bash "$ROOT_DIR/scripts/check_environment.sh"
 
 if ! /opt/homebrew/bin/redis-cli -h 127.0.0.1 -p 6379 ping >/dev/null 2>&1; then
   echo "Starting local Redis server..."
-  /opt/homebrew/bin/redis-server --daemonize yes --bind 127.0.0.1 --port 6379
+  /opt/homebrew/bin/redis-server --daemonize yes --bind 127.0.0.1 --port 6379 --dir /opt/homebrew/var/db/redis
 fi
 
 PYTHONPATH="$ROOT_DIR" "$PYTHON_BIN" "$ROOT_DIR/scripts/bootstrap_env_and_db.py"

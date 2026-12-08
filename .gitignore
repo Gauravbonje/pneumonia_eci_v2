@@ -12,6 +12,7 @@ outputs/
 .demo_credentials.local.json
 storage/
 .runtime/
+dump.rdb
 apps/web/node_modules/
 apps/web/.next/
 apps/web/out/
