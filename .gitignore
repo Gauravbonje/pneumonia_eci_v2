@@ -3,6 +3,22 @@ data/
 outputs/checkpoints/*.pt
 outputs/figures/
 outputs/reports/
+outputs/
+
+# Platform runtime, secrets, storage & frontend build artifacts
+.env
+.env.local
+.env.*.local
+storage/
+apps/web/node_modules/
+apps/web/.next/
+apps/web/out/
+*.log
+*.pid
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
 # Python artifacts
 __pycache__/
@@ -10,7 +26,3 @@ __pycache__/
 .DS_Store
 .ipynb_checkpoints/
 *.sh
-data/
-outputs/
-__pycache__/
-.DS_Store

@@ -1,10 +1,12 @@
 """
-run_pipeline.py — Single entry point for the complete ECI v2 pipeline.
+run_pipeline.py — Master CLI entrypoint for the complete ECI v2 pipeline.
+Preserves all original CLI arguments, banners, reporting, and execution flows.
+Updated to import from clean modular packages with backward-compatible fallbacks.
 
 Stages:
-  1. Preprocess  — CLAHE + lung masks
-  2. Train       — EfficientNet-B4, 2-phase
-  3. Evaluate    — 4-method XAI + ECI v2 + all figures
+  1. Preprocess  — CLAHE + lung masks (data_pipeline.preprocessing)
+  2. Train       — EfficientNet-B4, 2-phase (training.trainer)
+  3. Evaluate    — 4-method XAI + ECI v2 + all figures (evaluation.evaluator)
   4. Report      — metrics.json + publication figures
 
 Usage:
@@ -17,6 +19,11 @@ import argparse
 import sys
 import time
 from pathlib import Path
+
+# Add project root to sys.path explicitly for safe modular imports
+ROOT_DIR = Path(__file__).resolve().parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
 
 def elapsed(start: float) -> str:
@@ -51,7 +58,11 @@ def main():
     # ── Single image inference mode ───────────────────────────────────────────
     if args.infer:
         banner("Single Image Inference")
-        from src.visualize import infer_single, save_clinical_report
+        try:
+            from evaluation.visualizer import infer_single, save_clinical_report
+        except ImportError:
+            from src.visualize import infer_single, save_clinical_report
+
         result = infer_single(args.infer, checkpoint_path=args.checkpoint)
         save_clinical_report(result)
         print(f"\nPrediction : {result['prediction']}")
@@ -74,7 +85,11 @@ def main():
             print(f"  Found {n_existing} preprocessed images. Using --skip_existing=True.")
             print("  Delete data/clahe/ to force reprocessing.")
 
-        from src.preprocessing import preprocess_dataset
+        try:
+            from data_pipeline.preprocessing import preprocess_dataset
+        except ImportError:
+            from src.preprocessing import preprocess_dataset
+
         preprocess_dataset(
             raw_dir="data/processed",
             out_dir="data/clahe",
@@ -84,7 +99,6 @@ def main():
         print(f"\n  Preprocessing done in {elapsed(t)}")
     else:
         print("\n[Stage 1] Preprocessing skipped.")
-        # Verify CLAHE data exists
         clahe_dir = Path("data/clahe")
         if not clahe_dir.exists() or not any(clahe_dir.rglob("*.png")):
             print("ERROR: data/clahe/ is empty. Run without --skip-preproc first.")
@@ -97,7 +111,11 @@ def main():
     if not skip_train:
         banner("Stage 2/3: Model Training (EfficientNet-B4, 2-phase)")
         t = time.time()
-        from src.train import run_training
+        try:
+            from training.trainer import run_training
+        except ImportError:
+            from src.train import run_training
+
         model = run_training()
         print(f"\n  Training done in {elapsed(t)}")
     else:
@@ -107,14 +125,23 @@ def main():
             print(f"ERROR: No checkpoint found at {ckpt}.")
             print("Run without --skip-train first, or provide --checkpoint path.")
             sys.exit(1)
-        from src.model import load_checkpoint
+
+        try:
+            from models.backbones import load_checkpoint
+        except ImportError:
+            from src.model import load_checkpoint
+
         model = load_checkpoint(ckpt)
         print(f"  Loaded checkpoint: {ckpt}")
 
     # ── Stage 3: Evaluation ───────────────────────────────────────────────────
     banner("Stage 3/3: Evaluation + XAI + ECI v2 + Figures")
     t = time.time()
-    from src.evaluate import run_evaluation
+    try:
+        from evaluation.evaluator import run_evaluation
+    except ImportError:
+        from src.evaluate import run_evaluation
+
     metrics = run_evaluation(model)
     print(f"\n  Evaluation done in {elapsed(t)}")
 

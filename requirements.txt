@@ -1,0 +1,27 @@
+# Pinned minimal requirements for ECI v2 on Apple Silicon M2 (macOS arm64, PyTorch MPS)
+# Verified and tested with Python 3.10 in conda env 'eci_v2'
+# Audited: torchaudio removed (not imported anywhere in the codebase)
+
+# Core Deep Learning (PyTorch MPS accelerated on Apple Silicon)
+torch==2.14.1
+torchvision==0.29.2
+efficientnet_pytorch==0.7.1
+
+# Numerical Computing, Signal & Image Processing
+numpy==2.2.6
+scipy==1.15.3
+Pillow==12.3.0
+opencv-python-headless==4.13.0.92
+albumentations==2.0.8
+scikit-image==0.25.2
+SimpleITK==2.5.8
+lungmask==0.2.20
+
+# Explainable AI (XAI) Attribution Engines
+captum==0.9.0
+lime==0.2.0.1
+
+# Metrics, Model Evaluation & Visualizations
+scikit-learn==1.7.2
+matplotlib==3.10.9
+tqdm==4.67.3
