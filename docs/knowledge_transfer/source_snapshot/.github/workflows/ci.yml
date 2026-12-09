@@ -1,0 +1,38 @@
+name: ECI TrustOps CI
+
+on:
+  push:
+    branches: [main, feature/eci-trustops-platform]
+  pull_request:
+
+jobs:
+  backend-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Install minimal CI dependencies
+        run: |
+          pip install ruff pytest pydantic argon2-cffi phonenumbers sqlalchemy fastapi
+      - name: Ruff lint
+        run: ruff check platform_shared apps tests/platform
+      - name: Platform unit tests
+        run: pytest tests/platform/unit -v
+
+  frontend-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install and verify Next.js frontend
+        working-directory: apps/web
+        run: |
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          npm run test
+          npm run lint
+          npm run build

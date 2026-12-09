@@ -1,0 +1,87 @@
+{
+  "project_identity": {
+    "product_name": "ECI TrustOps",
+    "full_title": "ECI TrustOps: An Explainable AI Governance and Human-in-the-Loop Medical Imaging Platform",
+    "research_title": "Explanation Consensus Index v2 (ECI v2): An Explainability Consensus Framework with Differentiable Attention Regularization for Trustworthy Pneumonia Detection",
+    "course": "CSET400C",
+    "group_id": "G375",
+    "institution": "Bennett University, Greater Noida, India",
+    "academic_year": 2026,
+    "authors_in_paper": ["Gaurav Yadav", "Chinmay Chakraborty"],
+    "supervisor": "Dr. Sunil Kumar",
+    "historical_readme_contributors": ["Gaurav Yadav", "Chinmay Chakraborty", "Ritik Raj"],
+    "release_classification": ["SHOWCASE_READY", "PRODUCTION_ORIENTED_PROTOTYPE", "NOT_PRODUCTION_CERTIFIED"]
+  },
+  "repository_revision": {
+    "branch": "feature/eci-trustops-platform",
+    "commit_hash": "3049042",
+    "snapshot_date": "2026-12-09"
+  },
+  "technology_stack": {
+    "frontend": ["Next.js 15.5", "React 19", "TypeScript (strict)", "Tailwind CSS v4", "Zod", "Lucide React", "Vitest", "Playwright"],
+    "backend": ["FastAPI", "Uvicorn", "Pydantic v2", "SQLAlchemy 2.0", "Alembic", "PostgreSQL 16", "Redis", "Celery 5.7 (solo pool)", "Argon2-cffi", "phonenumbers"],
+    "ai_engine": ["PyTorch 2.14.1 (Apple MPS)", "efficientnet_pytorch 0.7.1", "Captum 0.9.0", "LIME 0.2.0.1", "OpenCV", "Albumentations 2.0.8", "lungmask 0.2.20"],
+    "deployment": ["Native macOS M2 scripts (verified)", "Dockerfiles + Docker Compose (validated config, build deferred)"]
+  },
+  "architecture": {
+    "pattern": "Modular Monolith API + Independent Async AI Worker",
+    "processes": ["web (:3000)", "api (:8000)", "worker (Celery --pool=solo --concurrency=1)", "postgres (:5432)", "redis (:6379)"],
+    "session_auth": "Opaque server-side SHA-256 hashed tokens in HttpOnly SameSite=Lax cookies + X-CSRF-Token double-submit",
+    "async_patterns": ["Transactional Outbox (3s relay)", "Idempotency-Key + SHA-256 fingerprint", "Lease heartbeat + stale-job recovery", "Per-org max active jobs backpressure (25)", "SSE with Last-Event-ID Postgres replay + Redis PubSub"]
+  },
+  "database_tables": [
+    "organizations", "users", "memberships", "auth_sessions", "otp_challenges",
+    "model_versions", "policy_versions", "scans", "processing_jobs", "job_events",
+    "analysis_results", "xai_artifacts", "review_records", "audit_events",
+    "outbox_events", "idempotency_keys", "llm_runs"
+  ],
+  "roles_and_permissions": {
+    "operator": ["upload_scans", "view_org_scans_and_analysis", "view_own_jobs", "retry_or_cancel_jobs", "view_models"],
+    "reviewer": ["upload_scans", "view_org_scans_and_analysis", "view_org_jobs", "retry_jobs", "view_review_queue", "submit_research_review", "view_models"],
+    "admin": ["upload_scans", "view_org_scans_and_analysis", "view_org_jobs", "retry_or_cancel_jobs", "view_review_queue", "activate_verified_model", "manage_org_user_roles", "view_audit_logs", "view_system_metrics"],
+    "separation_of_duties": "admin cannot submit clinical research review decisions (403 ROLE_FORBIDDEN)"
+  },
+  "research_methodology": {
+    "dataset": "Kermany Pediatric Chest X-ray (Guangzhou Women and Children's Medical Center)",
+    "split_manifest": {
+      "total_images": 5856,
+      "total_patients": 2790,
+      "patient_leakage": 0.0,
+      "train": {"images": 4157, "patients": 1953, "pneumonia": 3045, "normal": 1112},
+      "val": {"images": 860, "patients": 418, "pneumonia": 618, "normal": 242},
+      "test": {"images": 839, "patients": 419, "pneumonia": 610, "normal": 229}
+    },
+    "models": {
+      "baseline": {"name": "efficientnet-b4-baseline", "version_tag": "v1.0-baseline", "sha256": "6b9ce3df0e77e843f8742ba2cb217143156e300bcf6c07f0169b00ea5a323508"},
+      "mitigated": {"name": "efficientnet-b4-mitigated", "version_tag": "v2.0-mitigated", "sha256": "18e188a07f1091b936674c5af8a1aae1adf8a7045b17a000c75f0ea03e9d6afc"}
+    },
+    "comparative_eval_n60": {
+      "cohort_note": "Stratified balanced N=60 subset (30 NORMAL, 30 PNEUMONIA) from test split; compare_models.py fast_xai=True reused IG/GradCAM for SHAP/LIME on odd indices",
+      "baseline": {"auroc": 1.0, "pr_auc": 1.0, "accuracy": 1.0, "f1": 1.0, "mean_eci": 0.0694, "mean_iou": 0.2749, "mean_lung_overlap": 0.3917, "mean_corner_penalty": 0.471, "flagged_rate": 1.0},
+      "mitigated": {"auroc": 0.9967, "pr_auc": 0.997, "accuracy": 0.9667, "f1": 0.9655, "sensitivity": 0.9333, "specificity": 1.0, "mean_eci": 0.0628, "mean_iou": 0.3098, "mean_lung_overlap": 0.3529, "mean_corner_penalty": 0.5177, "flagged_rate": 1.0},
+      "wilcoxon_p_values": {"eci": 0.02, "lung_overlap": 0.002306, "corner_penalty": 4.841e-06}
+    },
+    "implemented_eci_formula": "clip(sum_m(w_m * LO_m * (1 - CP_m)) * (0.4 * mean_IoU + 0.6 * mean_SSIM), 0.0, 1.0)",
+    "paper_eci_formula_discrepancy": "paper/main.tex Eq. 16 describes linear 0.50*J + 0.30*LO - 0.20*CP with tau=0.60, whereas eci_metrics/calculator.py executes multiplicative weighted consensus with 0.45/0.70 thresholds"
+  },
+  "test_results": {
+    "research_unittest": {"passed": 15, "failed": 0, "duration_sec": 1.176},
+    "platform_pytest": {"passed": 11, "failed": 0, "duration_sec": 29.72, "notes": "LLM tests use mocked OpenAI client; stale lease recovery uses expired timestamp simulation"},
+    "frontend_vitest": {"passed": 2, "failed": 0},
+    "ruff_lint": "0 issues",
+    "frontend_typecheck_eslint_build": "0 errors, 0 warnings, 15/15 Next.js routes compiled",
+    "playwright_e2e": "PASSED full real Chromium workflow against live stack",
+    "locust_benchmarks": {
+      "run_a_unshared_10u_10s": {"requests": 226, "failures": 101, "note": "Verified 5/min login rate limit (429) and unauth rejection (401)"},
+      "run_b_auth_10u_8s": {"requests": 380, "failures": 0, "rps": 48.97, "p50_ms": 9, "p95_ms": 30},
+      "run_c_auth_25u_8s": {"requests": 902, "failures": 0, "rps": 116.56, "p50_ms": 9, "p95_ms": 21, "note": "Includes intentional 429 queue backpressure responses marked expected"}
+    }
+  },
+  "known_limitations": [
+    "Research governance prototype only; not clinically validated or regulatory certified",
+    "lungmask R231 engages geometric ellipse fallback on NumPy 2.2.6 (Python integer 600 out of bounds for uint8); lung_mask_source surfaced transparently",
+    "External LLM (xAI/Groq) disabled by default and unverified against live API key",
+    "Real SMS/WhatsApp OTP disabled; phone_verified=False on demo accounts",
+    "Docker Linux builds deferred due to 11.20 GiB SSD headroom and lack of Apple MPS inside Linux Docker"
+  ]
+}
